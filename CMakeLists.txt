@@ -50,19 +50,36 @@ else()
         set(FREERTOS_SRC_DIR "${FREERTOS_KERNEL_DIR}")
         message(STATUS "Using local FreeRTOS-Kernel from ${FREERTOS_SRC_DIR}")
     else()
-        include(FetchContent)
-        FetchContent_Declare(
-            freertos_kernel
-            URL https://github.com/FreeRTOS/FreeRTOS-Kernel/archive/refs/tags/V11.1.0.tar.gz
-            DOWNLOAD_EXTRACT_TIMESTAMP TRUE
-        )
-        # Fetch source archive only without invoking upstream CMakeLists.txt
+        # Fetch and extract archive via native CMake file() commands (CMake 3.18–4.x,
+        # zero CMP0169 deprecation warnings) without running upstream CMakeLists.txt
         # so strictly the 6 static core files (zero heap_*.c) are compiled.
-        FetchContent_GetProperties(freertos_kernel)
-        if(NOT freertos_kernel_POPULATED)
-            FetchContent_Populate(freertos_kernel)
+        set(FREERTOS_DEPS_DIR "${CMAKE_CURRENT_BINARY_DIR}/_deps/freertos_kernel")
+        set(FREERTOS_ARCHIVE "${CMAKE_CURRENT_BINARY_DIR}/_deps/FreeRTOS-Kernel-V11.1.0.tar.gz")
+        file(GLOB _freertos_tasks_list "${FREERTOS_DEPS_DIR}/*/tasks.c")
+        if(NOT _freertos_tasks_list)
+            file(MAKE_DIRECTORY "${FREERTOS_DEPS_DIR}")
+            if(NOT EXISTS "${FREERTOS_ARCHIVE}")
+                file(DOWNLOAD
+                    "https://github.com/FreeRTOS/FreeRTOS-Kernel/archive/refs/tags/V11.1.0.tar.gz"
+                    "${FREERTOS_ARCHIVE}"
+                    STATUS _dl_status
+                    TLS_VERIFY ON
+                )
+                list(GET _dl_status 0 _dl_code)
+                if(NOT _dl_code EQUAL 0)
+                    list(GET _dl_status 1 _dl_msg)
+                    file(REMOVE "${FREERTOS_ARCHIVE}")
+                    message(FATAL_ERROR "Failed to download FreeRTOS-Kernel V11.1.0: ${_dl_msg}")
+                endif()
+            endif()
+            file(ARCHIVE_EXTRACT INPUT "${FREERTOS_ARCHIVE}" DESTINATION "${FREERTOS_DEPS_DIR}")
+            file(GLOB _freertos_tasks_list "${FREERTOS_DEPS_DIR}/*/tasks.c")
+            if(NOT _freertos_tasks_list)
+                message(FATAL_ERROR "Extracted FreeRTOS-Kernel archive does not contain tasks.c under ${FREERTOS_DEPS_DIR}")
+            endif()
         endif()
-        set(FREERTOS_SRC_DIR "${freertos_kernel_SOURCE_DIR}")
+        list(GET _freertos_tasks_list 0 _freertos_tasks_c)
+        get_filename_component(FREERTOS_SRC_DIR "${_freertos_tasks_c}" DIRECTORY)
     endif()
 
     # Compile only the 6 required FreeRTOS static core files (NO heap_*.c).

@@ -39,7 +39,10 @@ static bool validate_sector(
     if (out_hdr != NULL) {
         *out_hdr = hdr;
     }
-    if (out_payload != NULL && hdr.payload_len <= out_cap) {
+    if (out_payload != NULL) {
+        if (hdr.payload_len > out_cap) {
+            return false;
+        }
         (void)memcpy(out_payload, scratch, hdr.payload_len);
     }
     return true;

@@ -46,7 +46,9 @@ static StackType_t s_stor_stack[STOR_STACK_WORDS];
 static StaticTask_t s_wdg_tcb;
 static StackType_t s_wdg_stack[WDG_STACK_WORDS];
 
+static TaskHandle_t s_ctrl_task_handle = NULL;
 static TaskHandle_t s_can_task_handle = NULL;
+static TaskHandle_t s_wdg_task_handle = NULL;
 
 /* Static synchronization primitives (zero heap). */
 static StaticSemaphore_t s_state_mutex_buf;
@@ -158,8 +160,14 @@ static void can_comm_task(void *arg) {
     for (;;) {
         (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(20U));
 
-        can_cmd_msg_t cmd;
-        while (can_router_pop_cmd(&s_can_router, &cmd)) {
+        for (;;) {
+            can_cmd_msg_t cmd;
+            taskENTER_CRITICAL();
+            const bool has_cmd = can_router_pop_cmd(&s_can_router, &cmd);
+            taskEXIT_CRITICAL();
+            if (!has_cmd) {
+                break;
+            }
             if (xSemaphoreTake(s_state_mutex, pdMS_TO_TICKS(2U)) == pdTRUE) {
                 s_shared.last_cmd_param = cmd.param;
                 s_shared.config_dirty = true;
@@ -198,16 +206,33 @@ static void storage_diag_task(void *arg) {
         bool do_save = false;
         uint32_t param_snapshot = 0U;
 
+        UBaseType_t min_wm = uxTaskGetStackHighWaterMark(NULL);
+        if (s_ctrl_task_handle != NULL) {
+            const UBaseType_t wm_ctrl = uxTaskGetStackHighWaterMark(s_ctrl_task_handle);
+            if (wm_ctrl < min_wm) {
+                min_wm = wm_ctrl;
+            }
+        }
+        if (s_can_task_handle != NULL) {
+            const UBaseType_t wm_can = uxTaskGetStackHighWaterMark(s_can_task_handle);
+            if (wm_can < min_wm) {
+                min_wm = wm_can;
+            }
+        }
+        if (s_wdg_task_handle != NULL) {
+            const UBaseType_t wm_wdg = uxTaskGetStackHighWaterMark(s_wdg_task_handle);
+            if (wm_wdg < min_wm) {
+                min_wm = wm_wdg;
+            }
+        }
+
         if (xSemaphoreTake(s_state_mutex, pdMS_TO_TICKS(5U)) == pdTRUE) {
             if (s_shared.config_dirty) {
                 do_save = true;
                 param_snapshot = s_shared.last_cmd_param;
                 s_shared.config_dirty = false;
             }
-            const UBaseType_t wm_ctrl = uxTaskGetStackHighWaterMark(NULL);
-            const UBaseType_t wm_can = uxTaskGetStackHighWaterMark(s_can_task_handle);
-            const uint16_t min_wm = (uint16_t)((wm_ctrl < wm_can) ? wm_ctrl : wm_can);
-            s_shared.min_stack_words = min_wm;
+            s_shared.min_stack_words = (uint16_t)min_wm;
             (void)xSemaphoreGive(s_state_mutex);
         }
 
@@ -239,7 +264,7 @@ static void watchdog_task(void *arg) {
             s_wdg_ev,
             WDG_BITS_REQUIRED,
             pdTRUE,
-            pdFALSE,
+            pdTRUE,
             pdMS_TO_TICKS(100U));
         wdg_supervisor_checkin(&s_wdg_sup, (uint32_t)bits);
 
@@ -283,10 +308,10 @@ void app_tasks_init_and_create(void) {
 
     bsp_can_set_rx_callback(on_can_rx_isr);
 
-    (void)xTaskCreateStatic(control_task, "Control", CTRL_STACK_WORDS, NULL, 4U, s_ctrl_stack, &s_ctrl_tcb);
+    s_ctrl_task_handle = xTaskCreateStatic(control_task, "Control", CTRL_STACK_WORDS, NULL, 4U, s_ctrl_stack, &s_ctrl_tcb);
     s_can_task_handle = xTaskCreateStatic(can_comm_task, "CanComm", CAN_STACK_WORDS, NULL, 3U, s_can_stack, &s_can_tcb);
     (void)xTaskCreateStatic(storage_diag_task, "Storage", STOR_STACK_WORDS, NULL, 2U, s_stor_stack, &s_stor_tcb);
-    (void)xTaskCreateStatic(watchdog_task, "Watchdog", WDG_STACK_WORDS, NULL, 1U, s_wdg_stack, &s_wdg_tcb);
+    s_wdg_task_handle = xTaskCreateStatic(watchdog_task, "Watchdog", WDG_STACK_WORDS, NULL, 1U, s_wdg_stack, &s_wdg_tcb);
 }
 
 /* Required static FreeRTOS kernel memory hooks (zero heap). */

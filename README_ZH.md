@@ -43,9 +43,9 @@
 
 | 内存区域 / 段 | 实测字节 | 区域上限 | 占比 | 说明 |
 | --- | ---: | ---: | ---: | --- |
-| `FLASH`（`.isr_vector` + `.text` + `.rodata` + `.data`） | **`14,888 B`** | `768 KiB` | **`1.89%`** | `.isr_vector=148 B`、`.text=14,596 B`、`.rodata=140 B`、`.data=4 B` |
+| `FLASH`（`.isr_vector` + `.text` + `.rodata` + `.data`） | **`14,936 B`** | `768 KiB` | **`1.90%`** | `.isr_vector=148 B`、`.text=14,644 B`、`.rodata=140 B`、`.data=4 B` |
 | `NVM_A`（Sector 10）/ `NVM_B`（Sector 11） | `0 B`（保留） | `256 KiB` | — | 双 `128 KiB` 独立扇区（`0x080C0000` / `0x080E0000`） |
-| `SRAM`（`.data` + `.bss` + `.noinit` + `.stack`） | **`8,420 B`** | `128 KiB` | **`6.42%`** | `.bss=6,268 B`、`.noinit=96 B`、`.stack=2,052 B`（启动涂色 `0xA5A5A5A5`） |
+| `SRAM`（`.data` + `.bss` + `.noinit` + `.stack`） | **`8,428 B`** | `128 KiB` | **`6.43%`** | `.bss=6,276 B`、`.noinit=96 B`、`.stack=2,052 B`（启动涂色 `0xA5A5A5A5`） |
 | `CCMRAM`（`.ccmram`） | **`1,024 B`** | `64 KiB` | **`1.56%`** | `ControlTask` 静态栈置于零等待紧耦合 RAM |
 | **动态堆（`nm` 审计 + `--wrap` 链接陷阱）** | **`0 B`** | `0 B` | **`通过`** | `malloc`/`calloc`/`realloc`/`free`/`pvPortMalloc`/`_sbrk` 已定义/未定义符号均为 **`0`** |
 
@@ -63,7 +63,7 @@
 
 | 测试套件 | 注入故障与校验覆盖 | 结果 |
 | --- | --- | --- |
-| `test_nvm_powerloss` | 空片挂载、20 轮乒乓翻转、**全部 140 个字节级写撕裂切点（0..139）**、擦除中途掉电、单比特载荷翻转自动回退、回读故障中止 | **通过**（`0.01 s`） |
+| `test_nvm_powerloss` | 空片挂载、20 轮乒乓翻转、**全部 140 个字节级写撕裂切点（0..139）**、擦除中途掉电、单比特载荷翻转自动回退、回读故障中止、过小 `out_cap` 容量越界拒绝 | **通过**（`0.01 s`） |
 | `test_fault_blackbox` | 冷启动垃圾 RAM 拦截、`HardFault` 寄存器栈帧跨复位恢复、`IWDG` 超时位图与栈溢出任务记录、单比特 SRAM 篡改 CRC 拒绝 | **通过**（`0.01 s`） |
 | `test_can_backpressure` | 非法 DLC/CRC16 拦截、16 槽 FIFO 满溢丢弃计数、`ESTOP` 队首抢占、背压遥测槽非阻塞最新值覆盖 | **通过**（`0.01 s`） |
 | `test_rt_monitor_and_wdg` | 32 位 `DWT->CYCCNT` 回绕安全 WCET、`0xA5A5A5A5` 栈涂色水位测算、三任务联合喂狗单任务卡死拒喂判定 | **通过**（`0.01 s`） |
@@ -79,7 +79,7 @@ bash scripts/run_host_tests.sh
 
 ### 轨道 2：ARM Cortex-M4F + 静态 FreeRTOS v11.1.0 交叉编译与零堆审计
 ```bash
-# 默认通过 CMake FetchContent 自动拉取 FreeRTOS-Kernel V11.1.0（也可传入 -DFREERTOS_KERNEL_DIR=<本地路径>）
+# 默认通过 CMake 原生 file(DOWNLOAD/ARCHIVE_EXTRACT) 自动拉取 FreeRTOS-Kernel V11.1.0（也可传入 -DFREERTOS_KERNEL_DIR=<本地路径>）
 cmake -S . -B build_arm -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-cm4f.cmake \
   -DCMAKE_BUILD_TYPE=Release \

@@ -163,6 +163,12 @@ int main(void) {
     assert(nvm_pingpong_save(&after_bitflip, torn_payload, payload_len, 501U) == NVM_ERR_READ_FAIL);
     assert(after_bitflip.active_sector == safe_sector);
 
+    /* 7. Undersized caller buffer must be rejected instead of silently skipping copy. */
+    uint8_t tiny_buf[8];
+    nvm_pingpong_t small_cap_nvm;
+    assert(nvm_pingpong_init(&small_cap_nvm, &ops, tiny_buf, sizeof(tiny_buf), &rx_len, &rx_ver) != NVM_OK);
+    assert(!small_cap_nvm.valid_loaded);
+
     (void)printf("[PASS] test_nvm_powerloss (tested_cuts=%zu, pingpong_cycles=20, bitflip_fallback=1)\n",
                  tested_cuts);
     return 0;

@@ -25,12 +25,12 @@
   <text x="150" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">FLASH (1,024 KiB)</text>
   <rect x="52" y="126" width="196" height="164" rx="4" fill="#dbeafe" stroke="#1e40af" stroke-width="1.2"/>
   <rect x="52" y="126" width="196" height="18" rx="2" fill="#1e40af"/>
-  <text x="150" y="139" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">Code Region: 768 KiB (1.89% used)</text>
+  <text x="150" y="139" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">Code Region: 768 KiB (1.90% used)</text>
   <text x="62" y="160" font-size="9.6" fill="#0f172a">.isr_vector: 148 B</text>
-  <text x="62" y="175" font-size="9.6" fill="#0f172a">.text: 14,596 B</text>
+  <text x="62" y="175" font-size="9.6" fill="#0f172a">.text: 14,644 B</text>
   <text x="62" y="190" font-size="9.6" fill="#0f172a">.rodata: 140 B (CRC32 64 B tbl)</text>
   <text x="62" y="205" font-size="9.6" fill="#0f172a">.data (LMA): 4 B</text>
-  <text x="62" y="224" font-size="9.4" font-weight="700" fill="#1e3a8a">Used: 14,888 B / 786,432 B</text>
+  <text x="62" y="224" font-size="9.4" font-weight="700" fill="#1e3a8a">Used: 14,936 B / 786,432 B</text>
   <text x="62" y="240" font-size="9" fill="#475569">0x08000000 – 0x080BFFFF</text>
   <text x="62" y="276" font-size="9" font-style="italic" fill="#64748b">~753 KiB free headroom for app growth</text>
 
@@ -46,9 +46,9 @@
   <text x="382" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">SRAM (128 KiB) &amp; CCMRAM (64 KiB)</text>
   <rect x="276" y="126" width="212" height="176" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
   <rect x="276" y="126" width="212" height="18" rx="2" fill="#0f766e"/>
-  <text x="382" y="139" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">SRAM: 8,420 B / 131,072 B (6.42%)</text>
+  <text x="382" y="139" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">SRAM: 8,428 B / 131,072 B (6.43%)</text>
   <text x="286" y="160" font-size="9.6" fill="#0f172a">.data (VMA): 4 B</text>
-  <text x="286" y="175" font-size="9.6" fill="#0f172a">.bss (TCBs/stacks/queues): 6,268 B</text>
+  <text x="286" y="175" font-size="9.6" fill="#0f172a">.bss (TCBs/stacks/queues): 6,276 B</text>
   <text x="286" y="191" font-size="9.6" font-weight="700" fill="#b91c1c">.noinit (NOLOAD): 96 B (≤256 B)</text>
   <text x="286" y="206" font-size="9.2" fill="#7f1d1d">  fault_blackbox_t (magic + CRC32)</text>
   <text x="286" y="222" font-size="9.6" fill="#0f172a">.stack (MSP, painted 0xA5): 2,052 B</text>
@@ -79,11 +79,11 @@
   <text x="742" y="146" text-anchor="middle" font-size="9.2" font-weight="700" fill="#ffffff">len|ver (4B)</text>
   <rect x="780" y="128" width="76" height="28" fill="#0f766e"/>
   <text x="818" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">crc32 (4B)</text>
-  <rect x="856" y="128" width="114" height="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
-  <text x="913" y="146" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">payload (1..256 B)</text>
-  <rect x="970" y="128" width="80" height="28" fill="#b45309"/>
-  <text x="1010" y="146" text-anchor="middle" font-size="9.2" font-weight="700" fill="#ffffff">commit (4B)*</text>
-  <text x="1050" y="168" text-anchor="end" font-size="8.8" fill="#92400e">*commit_marker (0xA55A3CC3) physically programmed LAST</text>
+  <rect x="856" y="128" width="82" height="28" fill="#b45309"/>
+  <text x="897" y="146" text-anchor="middle" font-size="9.2" font-weight="700" fill="#ffffff">commit (4B)*</text>
+  <rect x="938" y="128" width="112" height="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="994" y="146" text-anchor="middle" font-size="9.3" font-weight="600" fill="#0f172a">payload (1..256 B)</text>
+  <text x="1050" y="168" text-anchor="end" font-size="8.8" fill="#b91c1c">*offset 16: left 0xFFFFFFFF in Step 2, programmed LAST in Step 4</text>
 
   <!-- 4 Atomic Steps -->
   <rect x="564" y="182" width="218" height="46" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>

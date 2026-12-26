@@ -43,9 +43,9 @@ Measured directly via `scripts/check_firmware_elf.py` (`arm-none-eabi-gcc 14.3.1
 
 | Region / Section | Used Bytes | Limit | Utilization | Notes |
 | --- | ---: | ---: | ---: | --- |
-| `FLASH` (`.isr_vector` + `.text` + `.rodata` + `.data`) | **`14,888 B`** | `768 KiB` | **`1.89%`** | `.isr_vector=148 B`, `.text=14,596 B`, `.rodata=140 B`, `.data=4 B` |
+| `FLASH` (`.isr_vector` + `.text` + `.rodata` + `.data`) | **`14,936 B`** | `768 KiB` | **`1.90%`** | `.isr_vector=148 B`, `.text=14,644 B`, `.rodata=140 B`, `.data=4 B` |
 | `NVM_A` (Sector 10) / `NVM_B` (Sector 11) | `0 B` (reserved) | `256 KiB` | — | Dual `128 KiB` sectors at `0x080C0000` / `0x080E0000` |
-| `SRAM` (`.data` + `.bss` + `.noinit` + `.stack`) | **`8,420 B`** | `128 KiB` | **`6.42%`** | `.bss=6,268 B`, `.noinit=96 B`, `.stack=2,052 B` (painted `0xA5A5A5A5`) |
+| `SRAM` (`.data` + `.bss` + `.noinit` + `.stack`) | **`8,428 B`** | `128 KiB` | **`6.43%`** | `.bss=6,276 B`, `.noinit=96 B`, `.stack=2,052 B` (painted `0xA5A5A5A5`) |
 | `CCMRAM` (`.ccmram`) | **`1,024 B`** | `64 KiB` | **`1.56%`** | `ControlTask` static stack in zero-wait-state CCMRAM |
 | **Dynamic Heap (`nm` audit + `--wrap` trap)** | **`0 B`** | `0 B` | **`PASS`** | `0` defined/undefined `malloc`/`calloc`/`realloc`/`free`/`pvPortMalloc`/`_sbrk` symbols |
 
@@ -63,7 +63,7 @@ Built with `gcc 11.4.0` using `-std=c11 -Wall -Wextra -Wpedantic -Werror -Wshado
 
 | Test Suite | Faults Injected & Verified | Result |
 | --- | --- | --- |
-| `test_nvm_powerloss` | Blank Flash mount, 20 ping-pong cycles, **all 140 byte-level torn-write cut points (0..139)**, mid-erase power loss, 1-bit payload corruption fallback, readback I/O failure | **PASS** (`0.01 s`) |
+| `test_nvm_powerloss` | Blank Flash mount, 20 ping-pong cycles, **all 140 byte-level torn-write cut points (0..139)**, mid-erase power loss, 1-bit payload corruption fallback, readback I/O failure, undersized `out_cap` rejection | **PASS** (`0.01 s`) |
 | `test_fault_blackbox` | Cold-boot garbage RAM rejection, `HardFault` stacked frame recovery across reset, `IWDG` missed mask & stack-overflow recording, 1-bit SRAM corruption CRC rejection | **PASS** (`0.01 s`) |
 | `test_can_backpressure` | Invalid DLC / CRC16 frame rejection, 16-slot FIFO overflow drop count, `ESTOP` front-of-queue preemption, telemetry latest-value overwrite without blocking | **PASS** (`0.01 s`) |
 | `test_rt_monitor_and_wdg` | 32-bit `DWT->CYCCNT` wraparound WCET, `0xA5A5A5A5` stack-painting watermark, cooperative watchdog refusal when 1 of 3 tasks stalls | **PASS** (`0.01 s`) |
@@ -79,7 +79,7 @@ bash scripts/run_host_tests.sh
 
 ### Track 2: ARM Cortex-M4F + Static FreeRTOS v11.1.0 Firmware & Zero-Heap Audit
 ```bash
-# Automatically fetches FreeRTOS-Kernel V11.1.0 via CMake FetchContent (or pass -DFREERTOS_KERNEL_DIR=<path>)
+# Automatically downloads and extracts FreeRTOS-Kernel V11.1.0 via native CMake file() commands (or pass -DFREERTOS_KERNEL_DIR=<path>)
 cmake -S . -B build_arm -G Ninja \
   -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-cm4f.cmake \
   -DCMAKE_BUILD_TYPE=Release \
