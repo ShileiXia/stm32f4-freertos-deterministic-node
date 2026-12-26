@@ -56,7 +56,12 @@ else()
             URL https://github.com/FreeRTOS/FreeRTOS-Kernel/archive/refs/tags/V11.1.0.tar.gz
             DOWNLOAD_EXTRACT_TIMESTAMP TRUE
         )
-        FetchContent_MakeAvailable(freertos_kernel)
+        # Fetch source archive only without invoking upstream CMakeLists.txt
+        # so strictly the 6 static core files (zero heap_*.c) are compiled.
+        FetchContent_GetProperties(freertos_kernel)
+        if(NOT freertos_kernel_POPULATED)
+            FetchContent_Populate(freertos_kernel)
+        endif()
         set(FREERTOS_SRC_DIR "${freertos_kernel_SOURCE_DIR}")
     endif()
 
