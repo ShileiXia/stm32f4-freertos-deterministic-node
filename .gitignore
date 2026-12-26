@@ -1,0 +1,33 @@
+# Build outputs and fetched third-party trees
+build/
+build_*/
+_deps/
+_tmp/
+out/
+dist/
+
+# Firmware binaries and linker artifacts
+*.elf
+*.bin
+*.hex
+*.srec
+*.map
+*.lst
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.dylib
+*.exe
+
+# Caches and IDE metadata
+__pycache__/
+*.py[cod]
+.cache/
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db

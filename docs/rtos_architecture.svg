@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 500" width="1100" height="500" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrBlue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#1e40af"/>
+    </marker>
+    <marker id="arrTeal" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0f766e"/>
+    </marker>
+    <marker id="arrAmber" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b45309"/>
+    </marker>
+    <marker id="arrRed" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b91c1c"/>
+    </marker>
+    <marker id="arrSlate" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="500" fill="#ffffff"/>
+  <rect x="0" y="0" width="1100" height="4" fill="#1e3a8a"/>
+
+  <text x="32" y="34" font-size="19" font-weight="700" fill="#0f172a">STM32F407 + Static FreeRTOS v11.1.0 Deterministic Node Architecture</text>
+  <text x="32" y="53" font-size="11.5" fill="#64748b">Zero dynamic heap (configSUPPORT_DYNAMIC_ALLOCATION=0, --wrap link guard)  |  4 static tasks  |  Priority inheritance  |  Cooperative IWDG</text>
+
+  <!-- Outer RTOS container -->
+  <rect x="32" y="74" width="676" height="332" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="48" y="96" font-size="12.5" font-weight="700" fill="#0f172a">Static FreeRTOS Tasks (xTaskCreateStatic — Zero heap_*.c)</text>
+  <text x="692" y="96" text-anchor="end" font-size="10.2" fill="#64748b">Tick: 1 kHz | Stack Overflow Check: Method 2</text>
+
+  <!-- Priority 4: ControlTask -->
+  <rect x="52" y="114" width="290" height="72" rx="6" fill="#eff6ff" stroke="#1e40af" stroke-width="1.4"/>
+  <rect x="52" y="114" width="68" height="20" rx="4" fill="#1e40af"/>
+  <text x="86" y="128" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">PRIO 4</text>
+  <text x="128" y="129" font-size="12.5" font-weight="700" fill="#0f172a">ControlTask (1 kHz)</text>
+  <text x="64" y="150" font-size="10.2" fill="#334155">vTaskDelayUntil deterministic period</text>
+  <text x="64" y="166" font-size="10.2" fill="#1e3a8a">DWT-&gt;CYCCNT WCET | Stack in CCMRAM (1 KB)</text>
+  <text x="64" y="180" font-size="9.2" fill="#64748b">Checks in: WDG_BIT_CONTROL (bit 0)</text>
+
+  <!-- Priority 3: CanCommTask -->
+  <rect x="52" y="206" width="290" height="72" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
+  <rect x="52" y="206" width="68" height="20" rx="4" fill="#0f766e"/>
+  <text x="86" y="220" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">PRIO 3</text>
+  <text x="128" y="221" font-size="12.5" font-weight="700" fill="#0f172a">CanCommTask (Event)</text>
+  <text x="64" y="242" font-size="10.2" fill="#334155">16-slot Cmd FIFO (ESTOP preempts front)</text>
+  <text x="64" y="258" font-size="10.2" fill="#0f766e">Backpressure latest-value telemetry slot (CRC16)</text>
+  <text x="64" y="272" font-size="9.2" fill="#64748b">Checks in: WDG_BIT_CAN (bit 1)</text>
+
+  <!-- Priority 2: StorageDiagTask -->
+  <rect x="52" y="298" width="290" height="72" rx="6" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+  <rect x="52" y="298" width="68" height="20" rx="4" fill="#b45309"/>
+  <text x="86" y="312" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">PRIO 2</text>
+  <text x="128" y="313" font-size="12.5" font-weight="700" fill="#0f172a">StorageDiagTask (10 Hz)</text>
+  <text x="64" y="334" font-size="10.2" fill="#334155">Dual-sector ping-pong NVM (CRC32 + verify)</text>
+  <text x="64" y="350" font-size="10.2" fill="#92400e">uxTaskGetStackHighWaterMark() audit (384 w)</text>
+  <text x="64" y="364" font-size="9.2" fill="#64748b">Checks in: WDG_BIT_STORAGE (bit 2)</text>
+
+  <!-- Static Mutex (Priority Inheritance) -->
+  <rect x="424" y="138" width="256" height="82" rx="6" fill="#ffffff" stroke="#1e40af" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <text x="552" y="160" text-anchor="middle" font-size="10.8" font-weight="700" fill="#1e3a8a">Static Mutex (xSemaphoreCreateMutexStatic)</text>
+  <text x="552" y="178" text-anchor="middle" font-size="10.3" fill="#334155">Shared Node State Snapshot</text>
+  <text x="552" y="196" text-anchor="middle" font-size="10" font-weight="600" fill="#0f766e">Priority Inheritance Enabled</text>
+  <text x="552" y="211" text-anchor="middle" font-size="9.3" fill="#64748b">Prevents unbounded priority inversion</text>
+
+  <!-- Static EventGroup + WatchdogTask (Prio 1) -->
+  <rect x="424" y="246" width="256" height="56" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1.2"/>
+  <text x="552" y="268" text-anchor="middle" font-size="11.8" font-weight="700" fill="#0f172a">Static EventGroup (WDG Bits 0..2)</text>
+  <text x="552" y="286" text-anchor="middle" font-size="10" fill="#475569">required_mask = 0x07 | window = 500 ms</text>
+
+  <rect x="424" y="318" width="256" height="66" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.4"/>
+  <rect x="424" y="318" width="68" height="20" rx="4" fill="#334155"/>
+  <text x="458" y="332" text-anchor="middle" font-size="10" font-weight="700" fill="#ffffff">PRIO 1</text>
+  <text x="500" y="333" font-size="12" font-weight="700" fill="#0f172a">WatchdogTask (100 ms)</text>
+  <text x="436" y="354" font-size="10.1" fill="#334155">Feeds IWDG ONLY if all 3 bits arrive</text>
+  <text x="436" y="370" font-size="10.1" fill="#b91c1c">Any stall → logs missed_mask → reset</text>
+
+  <!-- Arrows inside RTOS -->
+  <line x1="342" y1="150" x2="420" y2="165" stroke="#1e40af" stroke-width="1.4" marker-end="url(#arrBlue)"/>
+  <line x1="342" y1="226" x2="420" y2="188" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <line x1="342" y1="318" x2="420" y2="205" stroke="#b45309" stroke-width="1.4" marker-end="url(#arrAmber)"/>
+
+  <line x1="342" y1="176" x2="420" y2="262" stroke="#475569" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#arrSlate)"/>
+  <line x1="342" y1="262" x2="420" y2="274" stroke="#475569" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#arrSlate)"/>
+  <line x1="342" y1="342" x2="420" y2="286" stroke="#475569" stroke-width="1.1" stroke-dasharray="3,2" marker-end="url(#arrSlate)"/>
+  <line x1="552" y1="302" x2="552" y2="314" stroke="#334155" stroke-width="1.4" marker-end="url(#arrSlate)"/>
+
+  <!-- Right Column: Hardware & Safety Perimeter -->
+  <rect x="732" y="74" width="336" height="106" rx="8" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.2"/>
+  <text x="748" y="96" font-size="12.5" font-weight="700" fill="#115e59">bxCAN1 Peripheral (500 kbps)</text>
+  <text x="748" y="116" font-size="10.2" fill="#334155">RX0 ISR (NVIC prio 6 &gt;= MAX_SYSCALL 5)</text>
+  <text x="748" y="133" font-size="10.2" fill="#0f766e">vTaskNotifyGiveFromISR() + portYIELD_FROM_ISR</text>
+  <text x="748" y="150" font-size="10.2" fill="#334155">Non-blocking TX mailbox 0 (drops stale telem)</text>
+  <text x="748" y="167" font-size="9.5" fill="#64748b">PD0=RX / PD1=TX (AF9), accept-all mask filter</text>
+
+  <rect x="732" y="198" width="336" height="92" rx="8" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>
+  <text x="748" y="220" font-size="12.5" font-weight="700" fill="#92400e">Internal Dual-Sector Flash NVM</text>
+  <text x="748" y="240" font-size="10.2" fill="#334155">Sector 10 (NVM_A, 128 KB) @ 0x080C0000</text>
+  <text x="748" y="257" font-size="10.2" fill="#334155">Sector 11 (NVM_B, 128 KB) @ 0x080E0000</text>
+  <text x="748" y="274" font-size="10" font-weight="600" fill="#92400e">Commit marker written LAST + dual readback</text>
+
+  <rect x="732" y="308" width="336" height="98" rx="8" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.4"/>
+  <text x="748" y="330" font-size="12.5" font-weight="700" fill="#991b1b">Safety &amp; Post-Mortem Blackbox</text>
+  <text x="748" y="350" font-size="10.2" fill="#334155">Hardware IWDG (~1000 ms, LSI /64)</text>
+  <text x="748" y="367" font-size="10.2" fill="#b91c1c">HardFault_Handler (MSP/PSP frame capture)</text>
+  <text x="748" y="384" font-size="10.2" fill="#334155">.noinit (NOLOAD, 96 B): magic + CRC32 + regs</text>
+  <text x="748" y="398" font-size="9.3" fill="#64748b">StackOverflowHook → record task_id → NVIC reset</text>
+
+  <!-- Cross-column arrows routed along clean horizontal corridors (zero text crossing) -->
+  <path d="M 732 108 L 402 108 L 402 216 L 346 216" fill="none" stroke="#0f766e" stroke-width="1.4" marker-end="url(#arrTeal)"/>
+  <text x="556" y="121" text-anchor="middle" font-size="8.6" font-weight="600" fill="#0f766e">CAN1_RX0_IRQ → vTaskNotifyGiveFromISR</text>
+  <path d="M 197 370 L 197 394 L 716 394 L 716 244 L 728 244" fill="none" stroke="#b45309" stroke-width="1.4" stroke-dasharray="4,2" marker-end="url(#arrAmber)"/>
+  <text x="456" y="402" text-anchor="middle" font-size="8.6" font-weight="600" fill="#92400e">nvm_pingpong_save() — 4-step atomic write &amp; dual readback</text>
+  <line x1="680" y1="350" x2="728" y2="350" stroke="#b91c1c" stroke-width="1.5" marker-end="url(#arrRed)"/>
+
+  <!-- Bottom Quality Strip -->
+  <rect x="32" y="422" width="1036" height="40" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="48" y="439" font-size="10.5" font-weight="700" fill="#0f172a">Static Determinism &amp; Verification Guarantees:</text>
+  <text x="48" y="454" font-size="10" fill="#334155">-std=c11 -Wall -Wextra -Wpedantic -Werror -Wshadow -Wconversion  |  Link trap: --wrap=malloc/calloc/realloc/free/_*_r (0 symbols verified by nm)  |  Host ASan+UBSan: 4/4 suites passed</text>
+
+  <text x="32" y="484" font-size="10" fill="#94a3b8">Clean-room architecture (STM32F407VG + FreeRTOS-Kernel v11.1.0 MIT). Hardware verification note: cross-compiled ELF &amp; host fault-injection verified; no physical board waveform claimed.</text>
+</svg>

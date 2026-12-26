@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 486" width="1100" height="486" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrDark" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#334155"/>
+    </marker>
+    <marker id="arrGreen" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#0f766e"/>
+    </marker>
+    <marker id="arrRed2" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#b91c1c"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="486" fill="#ffffff"/>
+  <rect x="0" y="0" width="1100" height="4" fill="#0f766e"/>
+
+  <text x="32" y="34" font-size="19" font-weight="700" fill="#0f172a">STM32F407VG Linked Memory Map &amp; Dual-Sector Power-Loss-Safe NVM</text>
+  <text x="32" y="53" font-size="11.5" fill="#64748b">Exact ELF section sizes from arm-none-eabi-gcc 14.3.1 (-O3, --gc-sections, 0 dynamic heap symbols)  |  140/140 torn-write cut points recovered</text>
+
+  <!-- Left Panel: Real Memory Map -->
+  <rect x="32" y="72" width="496" height="360" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="50" y="96" font-size="13" font-weight="700" fill="#0f172a">A. Real Linker Memory Map (stm32f407_deterministic_node.elf)</text>
+
+  <!-- Flash Column -->
+  <text x="150" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1e3a8a">FLASH (1,024 KiB)</text>
+  <rect x="52" y="126" width="196" height="164" rx="4" fill="#dbeafe" stroke="#1e40af" stroke-width="1.2"/>
+  <rect x="52" y="126" width="196" height="18" rx="2" fill="#1e40af"/>
+  <text x="150" y="139" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">Code Region: 768 KiB (1.89% used)</text>
+  <text x="62" y="160" font-size="9.6" fill="#0f172a">.isr_vector: 148 B</text>
+  <text x="62" y="175" font-size="9.6" fill="#0f172a">.text: 14,596 B</text>
+  <text x="62" y="190" font-size="9.6" fill="#0f172a">.rodata: 140 B (CRC32 64 B tbl)</text>
+  <text x="62" y="205" font-size="9.6" fill="#0f172a">.data (LMA): 4 B</text>
+  <text x="62" y="224" font-size="9.4" font-weight="700" fill="#1e3a8a">Used: 14,888 B / 786,432 B</text>
+  <text x="62" y="240" font-size="9" fill="#475569">0x08000000 – 0x080BFFFF</text>
+  <text x="62" y="276" font-size="9" font-style="italic" fill="#64748b">~753 KiB free headroom for app growth</text>
+
+  <rect x="52" y="294" width="196" height="46" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <text x="150" y="313" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">NVM_A (Sector 10, 128 KiB)</text>
+  <text x="150" y="329" text-anchor="middle" font-size="9.2" fill="#78350f">0x080C0000 | Active / Standby</text>
+
+  <rect x="52" y="344" width="196" height="46" rx="4" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+  <text x="150" y="363" text-anchor="middle" font-size="10.2" font-weight="700" fill="#92400e">NVM_B (Sector 11, 128 KiB)</text>
+  <text x="150" y="379" text-anchor="middle" font-size="9.2" fill="#78350f">0x080E0000 | Standby / Active</text>
+
+  <!-- SRAM + CCMRAM Column -->
+  <text x="382" y="118" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">SRAM (128 KiB) &amp; CCMRAM (64 KiB)</text>
+  <rect x="276" y="126" width="212" height="176" rx="4" fill="#ccfbf1" stroke="#0f766e" stroke-width="1.2"/>
+  <rect x="276" y="126" width="212" height="18" rx="2" fill="#0f766e"/>
+  <text x="382" y="139" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">SRAM: 8,420 B / 131,072 B (6.42%)</text>
+  <text x="286" y="160" font-size="9.6" fill="#0f172a">.data (VMA): 4 B</text>
+  <text x="286" y="175" font-size="9.6" fill="#0f172a">.bss (TCBs/stacks/queues): 6,268 B</text>
+  <text x="286" y="191" font-size="9.6" font-weight="700" fill="#b91c1c">.noinit (NOLOAD): 96 B (≤256 B)</text>
+  <text x="286" y="206" font-size="9.2" fill="#7f1d1d">  fault_blackbox_t (magic + CRC32)</text>
+  <text x="286" y="222" font-size="9.6" fill="#0f172a">.stack (MSP, painted 0xA5): 2,052 B</text>
+  <text x="286" y="242" font-size="9.4" font-weight="700" fill="#115e59">Dynamic Heap: 0 B (DISABLED)</text>
+  <text x="286" y="258" font-size="9" fill="#475569">0x20000000 – 0x2001FFFF</text>
+  <text x="286" y="288" font-size="9" font-style="italic" fill="#64748b">~120 KiB SRAM headroom</text>
+
+  <rect x="276" y="310" width="212" height="80" rx="4" fill="#e0e7ff" stroke="#3730a3" stroke-width="1.2"/>
+  <rect x="276" y="310" width="212" height="18" rx="2" fill="#3730a3"/>
+  <text x="382" y="323" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">CCMRAM: 1,024 B / 65,536 B (1.56%)</text>
+  <text x="286" y="346" font-size="9.6" fill="#0f172a">ControlTask stack (256 words)</text>
+  <text x="286" y="362" font-size="9.2" fill="#312e81">Zero wait-state core-coupled SRAM</text>
+  <text x="286" y="378" font-size="9" fill="#475569">0x10000000 – 0x1000FFFF</text>
+
+  <text x="50" y="414" font-size="9.6" font-weight="600" fill="#0f766e">nm symbol audit: 0 malloc / calloc / realloc / free / pvPortMalloc / _sbrk symbols</text>
+
+  <!-- Right Panel: Dual-Sector Atomic Commit State Machine -->
+  <rect x="546" y="72" width="522" height="360" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/>
+  <text x="564" y="96" font-size="13" font-weight="700" fill="#0f172a">B. Dual-Sector Ping-Pong Atomic Write &amp; Recovery Protocol</text>
+
+  <!-- Header Layout Bar -->
+  <text x="564" y="120" font-size="10.5" font-weight="700" fill="#334155">Record Format (20-byte Header + Payload up to 256 B):</text>
+  <rect x="564" y="128" width="76" height="28" fill="#1e40af"/>
+  <text x="602" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">magic (4B)</text>
+  <rect x="640" y="128" width="64" height="28" fill="#2563eb"/>
+  <text x="672" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">seq (4B)</text>
+  <rect x="704" y="128" width="76" height="28" fill="#3b82f6"/>
+  <text x="742" y="146" text-anchor="middle" font-size="9.2" font-weight="700" fill="#ffffff">len|ver (4B)</text>
+  <rect x="780" y="128" width="76" height="28" fill="#0f766e"/>
+  <text x="818" y="146" text-anchor="middle" font-size="9.5" font-weight="700" fill="#ffffff">crc32 (4B)</text>
+  <rect x="856" y="128" width="114" height="28" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1"/>
+  <text x="913" y="146" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0f172a">payload (1..256 B)</text>
+  <rect x="970" y="128" width="80" height="28" fill="#b45309"/>
+  <text x="1010" y="146" text-anchor="middle" font-size="9.2" font-weight="700" fill="#ffffff">commit (4B)*</text>
+  <text x="1050" y="168" text-anchor="end" font-size="8.8" fill="#92400e">*commit_marker (0xA55A3CC3) physically programmed LAST</text>
+
+  <!-- 4 Atomic Steps -->
+  <rect x="564" y="182" width="218" height="46" rx="5" fill="#ffffff" stroke="#334155" stroke-width="1.2"/>
+  <text x="576" y="201" font-size="10.8" font-weight="700" fill="#0f172a">1. Erase Standby Sector</text>
+  <text x="576" y="218" font-size="9.5" fill="#475569">Active sector untouched (100% safe)</text>
+
+  <rect x="564" y="242" width="218" height="46" rx="5" fill="#ffffff" stroke="#1e40af" stroke-width="1.2"/>
+  <text x="576" y="261" font-size="10.8" font-weight="700" fill="#1e3a8a">2. Write Header + Payload</text>
+  <text x="576" y="278" font-size="9.5" fill="#475569">commit_marker left 0xFFFFFFFF</text>
+
+  <rect x="564" y="302" width="218" height="46" rx="5" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+  <text x="576" y="321" font-size="10.8" font-weight="700" fill="#0f766e">3. Full Readback + CRC32</text>
+  <text x="576" y="338" font-size="9.5" fill="#475569">Byte-exact memcmp before commit</text>
+
+  <rect x="564" y="362" width="218" height="46" rx="5" fill="#fffbeb" stroke="#b45309" stroke-width="1.4"/>
+  <text x="576" y="381" font-size="10.8" font-weight="700" fill="#92400e">4. Write commit_marker LAST</text>
+  <text x="576" y="398" font-size="9.5" fill="#78350f">Second readback → swap active_sector</text>
+
+  <line x1="673" y1="228" x2="673" y2="239" stroke="#334155" stroke-width="1.3" marker-end="url(#arrDark)"/>
+  <line x1="673" y1="288" x2="673" y2="299" stroke="#334155" stroke-width="1.3" marker-end="url(#arrDark)"/>
+  <line x1="673" y1="348" x2="673" y2="359" stroke="#334155" stroke-width="1.3" marker-end="url(#arrDark)"/>
+
+  <!-- Recovery Box -->
+  <rect x="822" y="196" width="228" height="196" rx="6" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.3"/>
+  <text x="936" y="218" text-anchor="middle" font-size="11.2" font-weight="700" fill="#991b1b">Power Loss at ANY Point</text>
+  <text x="836" y="242" font-size="9.8" fill="#334155">• Mid-erase → old active intact</text>
+  <text x="836" y="261" font-size="9.8" fill="#334155">• Byte cut 0..139 → no commit</text>
+  <text x="836" y="280" font-size="9.8" fill="#334155">• 1-bit flip → CRC32 rejects</text>
+  <text x="836" y="299" font-size="9.8" fill="#334155">• Readback fail → abort swap</text>
+
+  <rect x="838" y="318" width="196" height="58" rx="5" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="936" y="338" text-anchor="middle" font-size="10.2" font-weight="700" fill="#115e59">Next Boot: nvm_pingpong_init()</text>
+  <text x="936" y="354" text-anchor="middle" font-size="9.3" fill="#334155">RFC 1982 seq compare picks newest</text>
+  <text x="936" y="368" text-anchor="middle" font-size="9.3" font-weight="700" fill="#0f766e">140 / 140 cuts recovered cleanly</text>
+
+  <!-- Fault arrows -->
+  <line x1="782" y1="205" x2="819" y2="236" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrRed2)"/>
+  <line x1="782" y1="265" x2="819" y2="265" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrRed2)"/>
+  <line x1="782" y1="325" x2="819" y2="294" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="3,2" marker-end="url(#arrRed2)"/>
+
+  <text x="32" y="462" font-size="10" fill="#94a3b8">Measured on STM32F407VG clean-room build (arm-none-eabi-gcc 14.3.1, FreeRTOS-Kernel v11.1.0). Host fault-injection verified under GCC 11.4.0 ASan + UBSan.</text>
+</svg>

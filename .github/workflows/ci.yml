@@ -1,0 +1,51 @@
+name: Dual-Track CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  host-c11-sanitizers:
+    name: Host C11 Tests (ASan + UBSan)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends build-essential cmake
+
+      - name: Run deterministic fault-injection test suite
+        run: bash scripts/run_host_tests.sh
+
+  arm-cm4f-firmware-build:
+    name: ARM Cortex-M4F + FreeRTOS v11.1.0 Build & Zero-Heap Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install ARM GCC toolchain and Ninja
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi libnewlib-arm-none-eabi cmake ninja-build python3
+
+      - name: Cross-compile static FreeRTOS firmware (zero heap_*.c)
+        run: |
+          cmake -S . -B build_arm -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/arm-none-eabi-cm4f.cmake \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_FIRMWARE=ON
+          cmake --build build_arm
+
+      - name: Audit ELF symbols for zero dynamic heap and memory budgets
+        run: |
+          python3 scripts/check_firmware_elf.py \
+            --elf build_arm/stm32f407_deterministic_node.elf \
+            --size-tool arm-none-eabi-size \
+            --nm-tool arm-none-eabi-nm
